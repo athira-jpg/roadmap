@@ -1,0 +1,30 @@
+
+name: "Lesson 4 - Exercise 3"
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  comment-on-issue:
+    runs-on: ubuntu-latest
+
+    permissions:
+      issues: write
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Read guidelines and comment on issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          guidelines=$(cat guidelines.md)
+
+          gh issue comment "$ISSUE_NUMBER" \
+            --body "$(printf 'Hello! Please review the repository issue guidelines:\n\n%s\n\nPlease update your issue accordingly. Thank you!' "$guidelines")"
